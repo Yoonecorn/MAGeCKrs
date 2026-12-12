@@ -138,6 +138,33 @@ fn test_count_single_sample_single_fastq_headers_and_content() {
     );
 }
 
+#[test]
+fn count_library_index_headers_preserve_guide_sequence_and_gene_columns() {
+    let dir = TempDir::new().unwrap();
+    let fastq = dir.path().join("one.fastq");
+    create_file(&fastq, "@one\nTGCA\n+\nIIII\n");
+    for (case, index) in [("empty", ""), ("named", "index")] {
+        let library = dir.path().join(format!("{case}.tsv"));
+        create_file(
+            &library,
+            &format!("{index}\tid\tsequence\tgene\n0\tACGT\tTGCA\tGENE_A\n"),
+        );
+        let prefix = dir.path().join(case);
+        let prefix = prefix.to_str().unwrap();
+        let mut args = default_count_args(&library, vec![fastq.display().to_string()], prefix);
+        args.sgrna_len = 4;
+        run_with_cli(Cli {
+            command: Commands::Count(args),
+        })
+        .unwrap();
+        assert_eq!(
+            fs::read_to_string(format!("{prefix}.count.txt")).unwrap(),
+            "sgRNA\tGene\tsample1\nACGT\tGENE_A\t1\n",
+            "{case} index header"
+        );
+    }
+}
+
 // -----------------------------------------------------------------------------
 // 2. Multiple sample groups — verify one column per group in count table
 // -----------------------------------------------------------------------------

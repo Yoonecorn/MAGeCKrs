@@ -330,7 +330,8 @@ pub fn parse_library<R: BufRead>(reader: R) -> Result<Library, MageckError> {
         }
 
         delimiter = detect_delimiter(trimmed);
-        let mapping = parse_header(trimmed, line_num, delimiter)?;
+        // Split the original line so edge tabs preserve column positions.
+        let mapping = parse_header(&line, line_num, delimiter)?;
         header_mapping = Some(mapping);
         break;
     }

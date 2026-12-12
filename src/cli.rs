@@ -281,7 +281,7 @@ pub struct MleArgs {
     )]
     pub genes_varmodeling: usize,
 
-    /// Control guide IDs for control normalization; unused with other normalization methods
+    /// Control guide IDs for control normalization and for excluding genes whose guides are all listed, regardless of normalization
     #[arg(long = "control-sgrna")]
     pub control_sgrna: Option<PathBuf>,
 

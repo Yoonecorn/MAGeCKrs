@@ -33,7 +33,54 @@ fn mle_help_is_available() {
         .output()
         .expect("run mle help");
     assert!(output.status.success());
-    assert!(String::from_utf8_lossy(&output.stdout).contains("--count-table"));
+    let help = String::from_utf8_lossy(&output.stdout);
+    assert!(help.contains("--count-table"));
+    assert!(help.contains("regardless of normalization"));
+}
+
+#[test]
+fn mle_control_guides_define_the_wald_family_without_control_normalization() {
+    let dir = tempfile::tempdir().unwrap();
+    let baseline = dir.path().join("baseline");
+    let controls = dir.path().join("controls");
+    for (prefix, use_control_list) in [(&baseline, false), (&controls, true)] {
+        let mut command = mle(prefix, "none");
+        if use_control_list {
+            command.arg("--control-sgrna").arg(fixture("controls.txt"));
+        }
+        let output = command.output().unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+
+    let summary = |prefix: &PathBuf| {
+        let table = fs::read_to_string(prefix.with_extension("gene_summary.txt")).unwrap();
+        table
+            .lines()
+            .skip(1)
+            .map(|line| {
+                let cells: Vec<_> = line.split('\t').collect();
+                (
+                    cells[0].to_owned(),
+                    cells[6].to_owned(),
+                    cells[7].to_owned(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let without = summary(&baseline);
+    let with = summary(&controls);
+    let gene_names = |rows: &[(String, String, String)]| {
+        rows.iter().map(|row| row.0.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(gene_names(&without), ["GENE_A", "GENE_B", "GENE_CTRL"]);
+    assert_eq!(gene_names(&with), ["GENE_A", "GENE_B"]);
+    assert_eq!(without[0].1, with[0].1);
+    assert_eq!(without[0].2, "0.0050662");
+    assert_eq!(with[0].2, "0.0033774");
 }
 
 #[test]

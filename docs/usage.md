@@ -6,7 +6,7 @@ Exact UMI counting requires `--umi-start`, `--umi-length`, `--umi-dedup-scope fi
 
 RRA selects control/treatment labels or zero-based indexes and retains control/all-zero sentinel rows according to its output policy. The default seed is fixed; metadata record the effective seed. Multi-control negative-binomial dispersion is the maximum of raw and fitted values; the separate single-control adapter uses pooled moments, centered weighted least squares and fitted-only dispersion.
 
-MLE aligns samples with a full-rank design matrix, uses default scalar dispersion 0.01 and computes ordinary Wald inference. Default maximum guides per gene is 500. Control/oversized genes can be excluded from inference. Numerical checks and retry rules are in [the numerical contract](numerical-contract.md).
+MLE aligns samples with a full-rank design matrix, uses default scalar dispersion 0.01 and computes ordinary Wald inference. The default maximum is 500 guides per gene for inference. `--control-sgrna` supplies guide IDs for control normalization. With any normalization method, MLE excludes genes whose guides are all listed in that file, as well as genes named `Control`, from the gene summary and Wald FDR correction. Numerical checks and retry rules are in [the numerical contract](numerical-contract.md).
 
 Use fresh output prefixes. Normalized counts have exactly four decimal places; gene-level columns use pipe delimiters. Staged UMI/unmapped COUNT, RRA/test, MLE and run output publication uses sequential per-file renames with best-effort rollback. Ordinary COUNT retains overwrite behavior. Crash-wide atomicity of the whole file set is not guaranteed. `run` performs COUNT then RRA/test and has no MLE or CNV stage.
 
